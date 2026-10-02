@@ -21,7 +21,7 @@ data = response.json()
 # print(data)
 # info_needed= data["daily"]
 # print(info_needed)
-
+# hi brother
 # Extract the daily data
 daily_data = data['daily']
 
