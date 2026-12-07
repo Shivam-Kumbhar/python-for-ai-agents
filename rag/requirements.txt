@@ -1,0 +1,8 @@
+chromadb
+langchain-chroma
+langchain-core
+langchain-openai
+langchain-text-splitters
+langgraph
+pydantic
+python-dotenv

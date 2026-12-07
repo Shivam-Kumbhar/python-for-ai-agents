@@ -1,0 +1,23 @@
+# Secrets & environment variables
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+.venv/
+venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Local vector stores & databases
+chroma_db/
+chroma_meta_db/
+chroma_rag_db/
+*.sqlite3
+
+# Nested external repo
+openai-quickstart-python/
