@@ -53,7 +53,7 @@ def retrieve(state: RAGState) -> dict[str, list[str]]:
 def generate(state: RAGState) -> dict[str, str]:
     context = "\n".join(state["context"])
     prompt = (
-        "Answer using only this context. If it does not contain the answer, "
+        "Answer using only this context. If it does not contain the answer, then tell i dont have the answer and  sorry for ur incomvinece"
         f"say you do not know.\n\nContext:\n{context}\n\nQuestion: {state['question']}"
     )
     response = llm.invoke(prompt)
