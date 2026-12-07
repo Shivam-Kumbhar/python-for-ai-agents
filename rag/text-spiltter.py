@@ -1,7 +1,7 @@
 #
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_core.documents import Document
 from dotenv import load_dotenv
+from langchain_core.documents import Document
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 load_dotenv()
 
@@ -34,6 +34,14 @@ applications through REST API endpoints.
 
 
 def split():
-    splitter = RecursiveCharacterTextSplitter(chunk_size=100, chunk_overlap=20)
-    documents = Document(page_content=sample_text)
-    return splitter.split_documents(documents)
+    splitter = RecursiveCharacterTextSplitter(chunk_size=100, chunk_overlap=20, separators=["\n\n", "\n", " "])
+    # documents = Document(page_content=sample_text)
+    chunks = splitter.split_text(sample_text)
+    print(chunks)
+    print(f"total characters: {len(sample_text)}")
+    print(f"total chunks: {len(chunks)}")
+    print(f"total characters in chunks: {sum(len(chunk) for chunk in chunks)}")
+
+
+if __name__ == "__main__":
+    split()
