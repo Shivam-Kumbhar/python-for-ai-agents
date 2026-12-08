@@ -79,6 +79,16 @@ def keyword_search(documents: list[Document], query: str, k: int = 3) -> list[Do
     return scored[:k]
 
 
+"""basic testing of the vector search and keyword search """
+querry = "hi whats the bm25"
+
+results_vector = vector_search(create_vector_store(documents, embeddings), querry)
+results_keyword = keyword_search(documents, querry)
+print(f"Vector Search Results for '{querry}':")
+for result in results_vector:
+    print(f"- {result.page_content} (Source: {result.metadata['source']})")
+
+
 """ testing the vector search and keyword search functions """
 
 
