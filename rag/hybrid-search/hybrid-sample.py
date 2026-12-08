@@ -39,6 +39,10 @@ documents = [
         page_content="LM Studio serves local GGUF models on port 1234 with an OpenAI-compatible API, running on an NVIDIA RTX 3050.",
         metadata={"topic": "local_llm", "source": "setup_notes"},
     ),
+    Document(
+        page_content="order 2242 yet to come.",
+        metadata={"topic": "order", "source": "order_notes"},
+    ),
 ]
 """ creating a vector store with the documents and embeddings """
 
@@ -95,7 +99,7 @@ for result in results_vector:
 def test_search_functions(vector_store: Chroma) -> None:
     """testing the vector search and keyword search functions"""
     query1 = "What is rank?"
-    query2 = "What is BM25?"
+    query2 = "What is order ?"
     vector_results = vector_search(vector_store, query1)
     keyword_results = keyword_search(documents, query2)
 
@@ -112,18 +116,48 @@ def test_search_functions(vector_store: Chroma) -> None:
 
 
 def ensemble_search(vector_store: Chroma, query: str, k: int = 3) -> list[Document]:
-    """calling the vector search and keyword search functions and combining the results"""
+    """Combine vector and keyword search results using Reciprocal Rank Fusion (RRF)."""
     vector_results = vector_search(vector_store, query, k)
     keyword_results = keyword_search(documents, query, k)
 
-    # Combine results and remove duplicates based on page_content
-    combined_results = {doc.page_content: doc for doc in vector_results + keyword_results}
-    return list(combined_results.values())[:k]  # Return top k unique results
+    scores: dict[str, float] = {}
+    docs_by_text: dict[str, Document] = {}
+    for results in (vector_results, keyword_results):
+        for rank, doc in enumerate(results, start=1):
+            docs_by_text[doc.page_content] = doc
+            scores[doc.page_content] = scores.get(doc.page_content, 0.0) + 1.0 / (60 + rank)
+
+    ranked = sorted(scores, key=lambda text: scores[text], reverse=True)
+    return [docs_by_text[text] for text in ranked[:k]]
+
+
+""" creating the weighted hybrid search function that combines vector and keyword search results with weights """
+
+
+def weighted_hybrid_search(
+    vector_store: Chroma, query: str, k: int = 3, vector_weight: float = 0.7, keyword_weight: float = 0.3
+) -> list[Document]:
+    """Combine vector and keyword search results with weights."""
+    vector_results = vector_search(vector_store, query, k)
+    keyword_results = keyword_search(documents, query, k)
+
+    scores: dict[str, float] = {}
+    docs_by_text: dict[str, Document] = {}
+    for rank, doc in enumerate(vector_results, start=1):
+        docs_by_text[doc.page_content] = doc
+        scores[doc.page_content] = scores.get(doc.page_content, 0.0) + vector_weight / (60 + rank)
+
+    for rank, doc in enumerate(keyword_results, start=1):
+        docs_by_text[doc.page_content] = doc
+        scores[doc.page_content] = scores.get(doc.page_content, 0.0) + keyword_weight / (60 + rank)
+
+    ranked = sorted(scores, key=lambda text: scores[text], reverse=True)
+    return [docs_by_text[text] for text in ranked[:k]]
 
 
 if __name__ == "__main__":
     vector_store = create_vector_store(documents, embeddings)
-    # check_vector_store(vector_store)   uncomment the line to check the number of documents in the vector store
+    test_search_functions(vector_store)
     ensemble_results = ensemble_search(vector_store, "What is BM25?", k=3)
     print(f"\nEnsemble Search Results for 'What is BM25?':")
     for result in ensemble_results:
