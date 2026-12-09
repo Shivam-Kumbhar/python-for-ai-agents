@@ -72,7 +72,7 @@ for i, chunk in enumerate(semantic_chunks):
 embeddings_forus = OpenAIEmbeddings(
     model=os.getenv("EMBEDDING_MODEL", "text-embedding-3-small"),
     base_url=os.getenv("BASE_URL"),
-    api_key=os.getenv("OPEN_AI_API_KEY"),
+    api_key=os.getenv("OPEN_AI_API_KEY"),  # type: ignore
     check_embedding_ctx_length=False,
 )
 
